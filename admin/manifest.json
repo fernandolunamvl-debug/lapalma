@@ -1,0 +1,25 @@
+{
+  "name": "La Palma — Administración",
+  "short_name": "La Palma Admin",
+  "description": "Panel de administración del restaurante",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "id": "lapalma-admin",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#f5c842",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "orientation": "any"
+}

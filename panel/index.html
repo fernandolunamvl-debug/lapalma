@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La Palma — Panel</title>
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#0a0a0a;--surface:#141414;--surface2:#1e1e1e;--border:#2a2a2a;--dorado:#f5c842;--dorado2:#e8a820;--crema:#f0e6cc;--muted:#888;--verde:#22c55e;--rojo:#ef4444;--azul:#3b82f6;--naranja:#f97316;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body.body-locked{overflow:hidden!important;position:fixed;width:100%;}
+body{background:var(--bg);color:var(--crema);font-family:'Inter',sans-serif;min-height:100vh;}
+@supports(height:100dvh){body{min-height:100dvh;}}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+@supports(height:100dvh){#login{min-height:100dvh;}}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:360px;}
+.login-title{font-family:'Inter',sans-serif;font-size:1.3rem;color:var(--dorado);text-align:center;margin-bottom:24px;}
+.field label{display:block;font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+input{width:100%;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--crema);font-family:'Inter',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s;margin-bottom:12px;}
+input:focus{border-color:var(--dorado);}
+.btn-gold{width:100%;padding:13px;background:var(--dorado);color:#1a0a00;border:none;border-radius:12px;font-family:'Inter',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;}
+.err{color:var(--rojo);font-size:.8rem;margin-top:8px;text-align:center;}
+#app{display:none;}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 16px;position:sticky;top:0;z-index:100;}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 0;}
+.h-title{font-family:'Inter',sans-serif;color:var(--dorado);}
+.h-sub{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;}
+.h-right{display:flex;align-items:center;gap:12px;}
+.notif-dot{width:10px;height:10px;border-radius:50%;background:var(--rojo);display:none;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.3)}}
+.logout-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:7px 14px;font-size:.8rem;cursor:pointer;font-family:'Inter',sans-serif;}
+.logout-btn:hover{border-color:var(--rojo);color:var(--rojo);}
+.sound-btn{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--rojo);border-radius:8px;padding:7px 14px;font-size:.8rem;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.sound-btn.on{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3);color:var(--verde);}
+.sound-btn:hover{opacity:.8;}
+.filters{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:20;}
+.filters::-webkit-scrollbar{display:none;}
+.filter-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:50px;padding:7px 16px;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;font-family:'Inter',sans-serif;}
+.filter-btn.active{background:rgba(245,200,66,.15);border-color:var(--dorado);color:var(--dorado);}
+.main{max-width:1100px;margin:0 auto;padding:20px 16px;}
+.orders-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;min-height:60vh;}
+.panel-slide-out-left{animation:pSlideOutL .2s ease forwards;}
+.panel-slide-out-right{animation:pSlideOutR .2s ease forwards;}
+.panel-slide-in-left{animation:pSlideInL .25s ease forwards;}
+.panel-slide-in-right{animation:pSlideInR .25s ease forwards;}
+@keyframes pSlideOutL{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(-40px);}}
+@keyframes pSlideOutR{from{opacity:1;transform:translateX(0);}to{opacity:0;transform:translateX(40px);}}
+@keyframes pSlideInL{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:translateX(0);}}
+@keyframes pSlideInR{from{opacity:0;transform:translateX(-40px);}to{opacity:1;transform:translateX(0);}}
+.order-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:transform .2s;}
+.order-card:hover{transform:translateY(-2px);}
+.order-card.spei-alert{border-color:var(--naranja);animation:borderPulse 1.5s ease-in-out infinite;}
+@keyframes borderPulse{0%,100%{border-color:var(--naranja)}50%{border-color:rgba(249,115,22,.3)}}
+.oc-top{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;}
+.oc-id{font-family:'Inter',sans-serif;font-size:1.1rem;color:var(--crema);}
+.oc-time{font-size:.72rem;color:var(--muted);}
+.oc-badges{display:flex;flex-direction:column;align-items:flex-end;gap:4px;}
+.pill{font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:50px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}
+.pill-nuevo{background:rgba(249,115,22,.15);color:var(--naranja);border:1px solid rgba(249,115,22,.3);}
+.pill-en-camino{background:rgba(59,130,246,.15);color:var(--azul);border:1px solid rgba(59,130,246,.3);}
+.pill-listo{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.3);}
+.pill-entregado{background:rgba(34,197,94,.15);color:var(--verde);border:1px solid rgba(34,197,94,.3);}
+.pill-cancelado{background:rgba(239,68,68,.15);color:var(--rojo);border:1px solid rgba(239,68,68,.3);}
+.pill-envio{background:rgba(59,130,246,.08);color:var(--azul);border:1px solid rgba(59,130,246,.2);}
+.pill-recoger{background:rgba(245,200,66,.08);color:var(--dorado);border:1px solid rgba(245,200,66,.2);}
+.pill-spei-pend{background:rgba(249,115,22,.15);color:var(--naranja);border:1px solid rgba(249,115,22,.4);animation:textBlink 1s ease-in-out infinite;}
+@keyframes textBlink{0%,100%{opacity:1}50%{opacity:.5}}
+.oc-body{padding:14px 16px;}
+.oc-cust{font-weight:700;font-size:.95rem;margin-bottom:5px;}
+.oc-detail{font-size:.8rem;color:var(--muted);margin-bottom:3px;}
+.oc-items{margin:12px 0;}
+.oc-item{padding:8px 10px;background:var(--surface2);border-radius:10px;margin-bottom:6px;}
+.oc-item-main{display:flex;justify-content:space-between;align-items:center;}
+.oc-item-name{font-weight:700;font-size:.9rem;color:var(--crema);}
+.oc-item-qty{font-size:.78rem;color:var(--muted);margin-top:2px;}
+.oc-item-price{font-weight:700;color:var(--dorado);font-size:.9rem;white-space:nowrap;}
+.oc-item-mods{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;}
+.mod-badge{background:rgba(245,200,66,.15);border:1.5px solid rgba(245,200,66,.4);color:var(--dorado);font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:50px;display:flex;align-items:center;gap:4px;}
+.mod-badge-precio{background:rgba(245,200,66,.25);color:#e8a820;font-size:.68rem;padding:1px 5px;border-radius:50px;}
+.oc-notes{background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.2);border-radius:8px;padding:8px 10px;font-size:.8rem;color:var(--dorado);margin:8px 0;display:flex;gap:6px;align-items:flex-start;}
+.spei-alert-box{background:rgba(249,115,22,.1);border:1.5px solid rgba(249,115,22,.4);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:.8rem;color:var(--naranja);display:flex;gap:8px;align-items:flex-start;}
+.oc-foot{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 16px;background:var(--surface2);border-top:1px solid var(--border);flex-wrap:wrap;gap:8px;}
+.oc-total{font-family:'Inter',sans-serif;font-size:1.2rem;color:var(--dorado);}
+.oc-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.act-btn{padding:7px 13px;border-radius:8px;border:none;font-family:'Inter',sans-serif;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-camino{background:var(--azul);color:white;}
+.btn-listo{background:#fbbf24;color:#1a0a00;}
+.btn-done{background:var(--verde);color:white;}
+.btn-verified{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3)!important;color:var(--verde);}
+.btn-cancel{background:var(--surface);border:1px solid var(--border)!important;color:var(--muted);}
+.btn-cancel:hover{border-color:var(--rojo)!important;color:var(--rojo);}
+.btn-wa{background:rgba(37,211,102,.12);color:#25d366;border:1px solid rgba(37,211,102,.3)!important;text-decoration:none;display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:8px;font-family:'Inter',sans-serif;font-size:.75rem;font-weight:700;transition:all .15s;white-space:nowrap;cursor:pointer;}
+.btn-wa:hover{background:rgba(37,211,102,.22);}
+.btn-print{background:rgba(99,102,241,.12);color:#818cf8;border:1px solid rgba(99,102,241,.3)!important;}
+.btn-print:hover{background:rgba(99,102,241,.22);}
+.timer-badge{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:50px;display:inline-flex;align-items:center;gap:4px;margin-top:4px;}
+.timer-ok{background:rgba(34,197,94,.1);color:var(--verde);border:1px solid rgba(34,197,94,.2);}
+.timer-warn{background:rgba(251,191,36,.1);color:#fbbf24;border:1px solid rgba(251,191,36,.2);}
+.timer-urgent{background:rgba(239,68,68,.15);color:var(--rojo);border:1px solid rgba(239,68,68,.3);animation:textBlink 1s ease-in-out infinite;}
+.order-card.urgent{border:2px solid rgba(239,68,68,.5)!important;animation:cardUrgent 1.5s ease-in-out infinite;}
+@keyframes cardUrgent{0%,100%{box-shadow:0 0 0 rgba(239,68,68,0);}50%{box-shadow:0 0 20px rgba(239,68,68,.3);}}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-icon{font-size:3rem;margin-bottom:12px;}
+.loading{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:.85rem;padding:40px;}
+.spin{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--dorado);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;color:white;padding:10px 20px;border-radius:10px;font-size:.85rem;font-weight:600;z-index:999;opacity:0;transition:all .3s;transform:translateY(20px);}
+.toast.show{opacity:1;transform:translateY(0);}
+.ticket-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:center;justify-content:center;padding:20px;}
+.ticket-overlay.open{display:flex;}
+.ticket-modal{background:white;border-radius:12px;padding:0;width:100%;max-width:320px;overflow:hidden;}
+.ticket-actions{display:flex;gap:0;border-top:1px solid #eee;}
+.ticket-actions button{flex:1;padding:14px;border:none;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;}
+.btn-t-print{background:#f5c842;color:#1a0a00;}
+.btn-t-close{background:#f5f5f5;color:#666;}
+#ticket-content{font-family:monospace;font-size:12px;padding:20px;color:#000;line-height:1.6;}
+#ticket-content h2{text-align:center;font-size:15px;margin:0 0 2px;}
+#ticket-content .center{text-align:center;}
+#ticket-content hr{border:none;border-top:1px dashed #999;margin:8px 0;}
+#ticket-content .total{font-weight:bold;font-size:14px;}
+#ticket-content .mod{color:#555;margin-left:10px;font-size:11px;}
+@media print{
+  @page{size:72mm auto;margin:0;}
+  body > *:not(#ticket-print-area){display:none!important;}
+  #ticket-print-area{display:block!important;position:fixed;inset:0;background:white;padding:2mm 3mm;font-family:'Courier New',monospace;font-size:11px;color:#000;line-height:1.5;width:72mm;max-width:72mm;}
+  #ticket-print-area *{color:#000!important;background:transparent!important;}
+  #ticket-print-area .t-header{text-align:center;font-size:14px;font-weight:900;margin-bottom:2px;}
+  #ticket-print-area .t-sub{text-align:center;font-size:10px;margin-bottom:4px;}
+  #ticket-print-area .t-order{text-align:center;font-size:22px;font-weight:900;letter-spacing:2px;margin:4px 0;}
+  #ticket-print-area .t-line{border-top:1px dashed #000;margin:4px 0;}
+  #ticket-print-area .t-row{display:flex;justify-content:space-between;gap:4px;}
+  #ticket-print-area .t-row .t-name{flex:1;font-weight:700;}
+  #ticket-print-area .t-row .t-price{flex-shrink:0;text-align:right;font-weight:700;}
+  #ticket-print-area .t-mod{padding-left:8px;font-size:10px;}
+  #ticket-print-area .t-total{display:flex;justify-content:space-between;font-size:14px;font-weight:900;margin:4px 0;}
+  #ticket-print-area .t-center{text-align:center;}
+  #ticket-print-area .t-bold{font-weight:700;}
+  #ticket-print-area .t-cut{height:30mm;}
+}
+.reject-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.reject-overlay.open{display:flex;}
+.reject-modal{background:var(--surface);border:1px solid rgba(239,68,68,.3);border-radius:20px;padding:28px;width:100%;max-width:420px;margin:auto 0;}
+.reject-title{font-family:'Inter',sans-serif;font-size:1.2rem;color:var(--rojo);margin-bottom:6px;}
+.reject-sub{font-size:.82rem;color:var(--muted);margin-bottom:20px;}
+.reject-reasons{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.reason-opt{background:var(--surface2);border:2px solid var(--border);border-radius:10px;padding:11px 14px;cursor:pointer;font-size:.85rem;color:var(--crema);transition:all .2s;}
+.reason-opt:hover{border-color:var(--rojo);color:var(--rojo);}
+.reason-opt.selected{border-color:var(--rojo);background:rgba(239,68,68,.08);color:var(--rojo);}
+.reject-custom{width:100%;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--crema);font-family:'Inter',sans-serif;font-size:.88rem;outline:none;resize:none;height:72px;transition:border-color .2s;margin-bottom:16px;}
+.reject-custom:focus{border-color:var(--rojo);}
+.reject-foot{display:flex;gap:10px;}
+.btn-reject-cancel{flex:1;padding:12px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;font-family:'Inter',sans-serif;font-size:.88rem;cursor:pointer;transition:all .2s;}
+.btn-reject-cancel:hover{border-color:var(--dorado);color:var(--dorado);}
+.btn-reject-confirm{flex:1;padding:12px;background:var(--rojo);color:white;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-reject-confirm:hover{background:#dc2626;}
+/* FULLSCREEN ALERT */
+.fs-alert{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.fs-alert.active{display:flex;}
+.fs-alert.tipo-new{background:rgba(220,38,38,.92);}
+.fs-alert.tipo-spei{background:rgba(234,88,12,.92);}
+@keyframes alertPulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+@keyframes alertScale{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.fs-alert .alert-icon{font-size:4rem;animation:alertScale 0.6s ease-in-out infinite;}
+.fs-alert .alert-title{font-size:2.2rem;font-weight:900;color:#fff;text-transform:uppercase;letter-spacing:.1em;animation:alertPulse 0.6s ease-in-out infinite;}
+.fs-alert .alert-id{font-size:1.8rem;font-weight:800;color:rgba(255,255,255,.9);background:rgba(0,0,0,.25);padding:8px 28px;border-radius:14px;}
+.fs-alert .alert-hint{font-size:.85rem;color:rgba(255,255,255,.6);margin-top:8px;}
+/* TONE SELECTOR */
+.tone-select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--crema);font-family:'Inter',sans-serif;font-size:.75rem;padding:5px 8px;cursor:pointer;outline:none;}
+</style>
+<script>
+(function(){var v='20260415a',k='lp-panel-v';if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(sw){sw.unregister();});setTimeout(function(){location.reload();},300);}).catch(function(){location.reload();});else location.reload();}})();
+</script>
+</head>
+<body>
+
+<!-- TICKET MODAL -->
+<div class="ticket-overlay" id="ticket-overlay" onclick="if(event.target===this)closeTicket()">
+  <div class="ticket-modal">
+    <div id="ticket-content"></div>
+    <div class="ticket-actions">
+      <button class="btn-t-print" onclick="doPrint()">🖨️ Imprimir</button>
+      <button class="btn-t-close" onclick="closeTicket()">✕ Cerrar</button>
+    </div>
+  </div>
+</div>
+<div id="ticket-print-area" style="display:none"></div>
+
+<div class="reject-overlay" id="reject-overlay">
+  <div class="reject-modal">
+    <div class="reject-title">❌ Rechazar pedido</div>
+    <div class="reject-sub">Selecciona o escribe el motivo del rechazo. El pedido quedará cancelado.</div>
+    <div class="reject-reasons">
+      <div class="reason-opt" onclick="selectReason(this,'No tenemos ese platillo disponible')">🚫 No tenemos ese platillo disponible</div>
+      <div class="reason-opt" onclick="selectReason(this,'Cocina cerrada por el momento')">🔒 Cocina cerrada por el momento</div>
+      <div class="reason-opt" onclick="selectReason(this,'Zona fuera de cobertura de entrega')">📍 Zona fuera de cobertura de entrega</div>
+      <div class="reason-opt" onclick="selectReason(this,'Demasiados pedidos en este momento')">⏳ Demasiados pedidos en este momento</div>
+      <div class="reason-opt" onclick="selectReason(this,'')">✏️ Otro motivo...</div>
+    </div>
+    <textarea class="reject-custom" id="reject-custom" placeholder="Escribe el motivo aquí..."></textarea>
+    <div class="reject-foot">
+      <button class="btn-reject-cancel" onclick="closeRejectModal()">Cancelar</button>
+      <button class="btn-reject-confirm" onclick="confirmReject()">Rechazar pedido</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN: Ahora con Email en vez de Usuario -->
+<div id="login">
+  <div class="login-card">
+    <img src="/icon-192.png" alt="La Palma" style="width:80px;height:80px;border-radius:16px;margin:0 auto 12px;display:block;filter:drop-shadow(0 4px 12px rgba(245,200,66,.3));">
+    <div class="login-title" >La Palma Panel</div>
+    <div class="field"><label>Email</label><input type="email" id="p-user" placeholder="correo@restaurante.com" onkeydown="if(event.key==='Enter')panelLogin()"></div>
+    <div class="field"><label>Contraseña</label><div style="position:relative;"><input type="password" id="p-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')panelLogin()" style="width:100%;padding-right:44px;box-sizing:border-box;"><button onclick="togglePass('p-pass',this)" type="button" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:8px;z-index:2;">👁️</button></div></div>
+    <button class="btn-gold" onclick="panelLogin()">Entrar</button>
+    <div class="err" id="p-err"></div>
+  </div>
+</div>
+
+<div id="app">
+  <header class="header">
+    <div class="header-inner">
+      <div><div class="h-title">La Palma</div><div class="h-sub">Panel de órdenes</div></div>
+      <div class="h-right">
+        <div id="conn-status" style="font-size:.65rem;font-weight:700;padding:4px 8px;border-radius:50px;border:1px solid rgba(34,197,94,.3);background:rgba(34,197,94,.12);color:#22c55e;">🟢</div>
+        <div class="notif-dot" id="notif-dot"></div>
+
+        <button class="logout-btn" onclick="panelLogout()">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FULLSCREEN ALERT -->
+  <div class="fs-alert" id="fs-alert" onclick="dismissAlert()">
+    <div class="alert-icon" id="alert-icon">🔔</div>
+    <div class="alert-title" id="alert-title">NUEVO PEDIDO</div>
+    <div class="alert-id" id="alert-id">#0000</div>
+    <div class="alert-hint">Toca para cerrar</div>
+  </div>
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('todos',this)">🍽️ Todos</button>
+    <button class="filter-btn" onclick="setFilter('nuevo',this)">🔴 Nuevos</button>
+    <button class="filter-btn" onclick="setFilter('en-camino',this)">🛵 En camino</button>
+    <button class="filter-btn" onclick="setFilter('listo',this)">🟡 Listos</button>
+    <button class="filter-btn" onclick="setFilter('entregado',this)">✅ Entregados</button>
+    <button class="filter-btn" onclick="setFilter('spei',this)">🏦 SPEI pend.</button>
+  </div>
+  <div class="main">
+    <div class="orders-grid" id="orders-grid"><div class="loading"><div class="spin"></div> Esperando órdenes...</div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+import { getFirestore, collection, onSnapshot, doc, updateDoc, getDoc, query, orderBy, where, Timestamp, increment, disableNetwork, enableNetwork } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+
+const firebaseConfig={apiKey:"AIzaSyCzTX5zfCuEn2hOpGcWe04Zr2NhFvkx56g",authDomain:"la-palma-v3.firebaseapp.com",projectId:"la-palma-v3",storageBucket:"la-palma-v3.firebasestorage.app",messagingSenderId:"1037411348846",appId:"1:1037411348846:web:fcacdf3fb4ecd82d9b917f"};
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+const auth=getAuth(app);
+let allOrders=[], _rawOrders=[], kitchenTickets=[], activeFilter='todos', knownIds=new Map(), firstLoad=true, firstLoadKitchen=true;
+let restInfo={nombre:'La Palma'};
+let printConfig={auto:false,cocina:true,caja:false};
+
+
+// ====== LOGIN con Firebase Auth ======
+
+let _scrollLockPos=0;
+function lockScroll(){_scrollLockPos=window.scrollY;document.body.classList.add('body-locked');document.body.style.top='-'+_scrollLockPos+'px';}
+function unlockScroll(){document.body.classList.remove('body-locked');document.body.style.top='';window.scrollTo(0,_scrollLockPos);}
+window.togglePass=function(id,btn){const el=document.getElementById(id);if(el.type==='password'){el.type='text';btn.textContent='🙈';}else{el.type='password';btn.textContent='👁️';}}
+
+window.panelLogin=async()=>{
+  const email=document.getElementById('p-user').value.trim();
+  const pass=document.getElementById('p-pass').value;
+  const err=document.getElementById('p-err');
+  const btn=document.querySelector('#login .btn-gold');
+  err.textContent='';
+  if(!email||!pass){err.textContent='Ingresa email y contraseña';return;}
+  btn.disabled=true;btn.textContent='Entrando...';
+  try{
+    await signInWithEmailAndPassword(auth,email,pass);
+  }catch(e){
+    err.textContent='Email o contraseña incorrectos';
+    btn.disabled=false;btn.textContent='Entrar';
+  }
+};
+window.panelLogout=async()=>{await signOut(auth);};
+
+// Auth state: verifica rol cocina o admin
+let _authTimeout=null;
+onAuthStateChanged(auth,async(user)=>{
+  const btn=document.querySelector('#login .btn-gold');
+  if(!user){
+    clearTimeout(_authTimeout);
+    _authTimeout=setTimeout(()=>{
+      document.getElementById('login').style.display='flex';
+      document.getElementById('app').style.display='none';
+      if(btn){btn.disabled=false;btn.textContent='Entrar';}
+    },500);
+    return;
+  }
+  clearTimeout(_authTimeout);
+  try{
+    let snap=null;
+    for(let i=0;i<3;i++){
+      try{snap=await Promise.race([getDoc(doc(db,'usuarios',user.uid)),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),4000))]);break;}
+      catch(e){
+        if(i===1){try{await disableNetwork(db);await new Promise(r=>setTimeout(r,2000));await enableNetwork(db);}catch(e2){}}
+        if(i<2) await new Promise(r=>setTimeout(r,1000));
+      }
+    }
+    if(!snap||!snap.exists()||!['cocina','admin'].includes(snap.data().rol)){
+      document.getElementById('p-err').textContent='Sin permisos para panel de cocina';
+      await signOut(auth);
+      return;
+    }
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').style.display='block';
+    if(!window._panelStarted){window._panelStarted=true;startListener();}
+  }catch(e){
+    document.getElementById('p-err').textContent='Error de conexión. Intenta de nuevo.';
+    if(btn){btn.disabled=false;btn.textContent='Entrar';}
+  }
+});
+
+function startListener(){
+  // Connection status
+  const ind=document.getElementById('conn-status');
+  function updateConn(){
+    if(navigator.onLine){ind.innerHTML='🟢 En línea';ind.style.color='#22c55e';ind.style.borderColor='rgba(34,197,94,.3)';ind.style.background='rgba(34,197,94,.12)';}
+    else{ind.innerHTML='🔴 Sin conexión';ind.style.color='#ef4444';ind.style.borderColor='rgba(239,68,68,.3)';ind.style.background='rgba(239,68,68,.12)';}
+  }
+  updateConn();
+  window.addEventListener('online',updateConn);
+  window.addEventListener('offline',updateConn);
+  // Load restaurant name
+  getDoc(doc(db,'config','restaurante')).then(snap=>{if(snap.exists())restInfo=snap.data();});
+  onSnapshot(doc(db,'config','impresion'),snap=>{
+    if(snap.exists()) printConfig=snap.data();
+  });
+  // Panel sound config from admin
+  onSnapshot(doc(db,'config','panelSonido'),snap=>{
+    if(snap.exists()){
+      const d=snap.data();
+      panelTono=d.tono||'uber';
+      panelSpeiTono=d.speiTono||'spei-default';
+    }
+  });
+  // Custom audios
+  onSnapshot(doc(db,'config','audios'),snap=>{
+    panelAudios=snap.exists()?snap.data():{};
+  });
+  // Only load today's orders
+  const todayStart=new Date();todayStart.setHours(0,0,0,0);
+  const todayTs=Timestamp.fromDate(todayStart);
+  onSnapshot(query(collection(db,'ordenes'),where('fecha','>=',todayTs),orderBy('fecha','desc')),snap=>{
+    if(typeof resetHeartbeat==='function') resetHeartbeat();
+    if(!firstLoad){
+      snap.docChanges().forEach(change=>{
+        if(change.type==='added'&&!knownIds.has(change.doc.id)){
+          const o={id:change.doc.id,...change.doc.data()};
+          knownIds.set(change.doc.id,(o.items||[]).length);
+          knownIds.set(change.doc.id+'_subs',(o.subtickets||[]).length);
+          if(o.metodoPago==='spei'&&!o.pagoVerificado){
+            triggerAlert('spei',change.doc.id.slice(-4).toUpperCase());
+            showToast('🏦 Nuevo pedido SPEI — Verifica transferencia');
+          } else {
+            triggerAlert('new',change.doc.id.slice(-4).toUpperCase());
+            showToast('🔔 ¡Nuevo pedido recibido!');
+          }
+          // Auto-print if enabled - only for orders that stay as nuevo (sent to kitchen)
+          if(printConfig.cocina) setTimeout(async()=>{
+            const freshSnap=await getDoc(doc(db,'ordenes',change.doc.id));
+            if(freshSnap.exists()&&freshSnap.data().estado==='nuevo'){printTicket(change.doc.id);setTimeout(()=>doPrint(),500);}
+          },1500);
+        }
+        // Detect new items added to cuenta abierta
+        if(change.type==='modified'){
+          const o={id:change.doc.id,...change.doc.data()};
+          const oldData=change.doc.metadata.hasPendingWrites?null:null;
+          // If order is cuenta-abierta and subtickets increased, alert
+          if(o.estado==='cuenta-abierta'||o.cuentaAbierta){
+            const prevSubs=knownIds.get(change.doc.id+'_subs')||0;
+            const currSubs=(o.subtickets||[]).length;
+            if(prevSubs>0&&currSubs>prevSubs){
+              triggerAlert('new',change.doc.id.slice(-4).toUpperCase());
+              showToast('🔔 Nuevos artículos en Mesa '+(o.mesa||''));
+              o.estadoCocina=null;
+            }
+            knownIds.set(change.doc.id+'_subs',currSubs);
+          }
+          // Auto-revert discount on any cancellation
+          if(o.estado==='cancelado'&&o.descuento&&o.descuento.id&&!o._descuentoRevertido){
+            revertDescuento(o).then(()=>{
+              updateDoc(doc(db,'ordenes',change.doc.id),{_descuentoRevertido:true}).catch(()=>{});
+            });
+          }
+        }
+        knownIds.set(change.doc.id,(change.doc.data().items||[]).length);
+      });
+    } else {
+      snap.docs.forEach(d=>{knownIds.set(d.id,(d.data().items||[]).length);knownIds.set(d.id+'_subs',(d.data().subtickets||[]).length);});
+      firstLoad=false;
+    }
+    _rawOrders=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const hasSPEI=_rawOrders.some(o=>o.metodoPago==='spei'&&!o.pagoVerificado&&o.estado!=='cancelado');
+    document.getElementById('notif-dot').style.display=hasSPEI?'block':'none';
+    _mergeAndRender();
+  });
+
+  // Kitchen tickets listener
+  onSnapshot(query(collection(db,'ticketsCocina'),where('fecha','>=',todayTs),orderBy('fecha','desc')),snap=>{
+    if(typeof resetHeartbeat==='function') resetHeartbeat();
+    if(!firstLoadKitchen){
+      snap.docChanges().forEach(change=>{
+        if(change.type==='added'&&!knownIds.has('kt_'+change.doc.id)){
+          const o={id:change.doc.id,...change.doc.data()};
+          knownIds.set('kt_'+change.doc.id,true);
+          triggerAlert('new',('M'+(o.mesa||'?')));
+          showToast('\U0001f514 Ticket cocina \u2014 Mesa '+(o.mesa||''));
+          if(printConfig.cocina) setTimeout(async()=>{
+            const freshSnap=await getDoc(doc(db,'ticketsCocina',change.doc.id));
+            if(freshSnap.exists()&&freshSnap.data().estado==='nuevo'){printTicketCocina(change.doc.id,freshSnap.data());setTimeout(()=>doPrint(),500);}
+          },1500);
+        }
+      });
+    } else {
+      snap.docs.forEach(d=>knownIds.set('kt_'+d.id,true));
+      firstLoadKitchen=false;
+    }
+    kitchenTickets=snap.docs.map(d=>({id:d.id,...d.data(),_isKitchenTicket:true}));
+    _mergeAndRender();
+  });
+}
+
+function _mergeAndRender(){
+  const regularOrders=_rawOrders.filter(o=>o.estado!=='cuenta-abierta'&&o.estado!=='pendiente-recoger');
+  const merged=[...regularOrders,...kitchenTickets];
+  merged.sort((a,b)=>{
+    const fa=a.fecha?.toDate?a.fecha.toDate():new Date(0);
+    const fb=b.fecha?.toDate?b.fecha.toDate():new Date(0);
+    return fb-fa;
+  });
+  allOrders=merged;
+  renderOrders();
+}
+
+function switchPanelFilter(f,el,dir){
+  if(f===activeFilter) return;
+  const grid=document.getElementById('orders-grid');
+  const outClass=dir<0?'panel-slide-out-left':'panel-slide-out-right';
+  const inClass=dir<0?'panel-slide-in-left':'panel-slide-in-right';
+  grid.classList.add(outClass);
+  setTimeout(()=>{
+    grid.classList.remove(outClass);
+    activeFilter=f;
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    el.classList.add('active');
+    renderOrders();
+    grid.classList.add(inClass);
+    setTimeout(()=>grid.classList.remove(inClass),250);
+  },200);
+}
+
+window.setFilter=(f,el)=>{
+  const btns=[...document.querySelectorAll('.filter-btn')];
+  const curIdx=btns.findIndex(b=>b.classList.contains('active'));
+  const newIdx=btns.indexOf(el);
+  switchPanelFilter(f,el,newIdx>curIdx?-1:1);
+};
+
+// Swipe to change filter
+(function(){
+  let sx=0,sy=0;
+  const el=document.getElementById('orders-grid');
+  el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  el.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx;
+    const dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)) return;
+    const btns=[...document.querySelectorAll('.filter-btn')];
+    if(!btns.length) return;
+    const curIdx=btns.findIndex(b=>b.classList.contains('active'));
+    const dir=dx<0?-1:1;
+    let nextIdx=dx<0?curIdx+1:curIdx-1;
+    if(nextIdx<0) nextIdx=btns.length-1;
+    if(nextIdx>=btns.length) nextIdx=0;
+    const filterName=btns[nextIdx].getAttribute('onclick')?.match(/'([^']+)'/)?.[1]||'todos';
+    switchPanelFilter(filterName,btns[nextIdx],dir);
+    btns[nextIdx].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  },{passive:true});
+})();
+
+function getTimer(fecha){
+  if(!fecha?.toDate) return {html:'',mins:0,level:'ok'};
+  const ms=Date.now()-fecha.toDate().getTime();
+  const mins=Math.floor(ms/60000);
+  const secs=Math.floor((ms%60000)/1000);
+  const timeStr=mins<1?secs+'s':mins+':'+(secs<10?'0':'')+secs;
+  const ts=fecha.toDate().getTime();
+  if(mins<10) return {html:`<div class="timer-badge timer-ok" data-timer="${ts}">⏱ ${timeStr}</div>`,mins,level:'ok'};
+  if(mins<15) return {html:`<div class="timer-badge timer-warn" data-timer="${ts}">⚠️ ${timeStr}</div>`,mins,level:'warn'};
+  return {html:`<div class="timer-badge timer-urgent" data-timer="${ts}">🔥 ${timeStr} — ¡Urgente!</div>`,mins,level:'urgent'};
+}
+
+function renderOrders(){
+  const g=document.getElementById('orders-grid');
+  let orders=allOrders;
+  if(activeFilter==='spei') orders=orders.filter(o=>o.metodoPago==='spei'&&!o.pagoVerificado&&o.estado!=='cancelado');
+  else if(activeFilter==='nuevo') orders=orders.filter(o=>o.estado==='nuevo');
+  else if(activeFilter==='listo') orders=orders.filter(o=>o.estado==='listo');
+  else if(activeFilter!=='todos') orders=orders.filter(o=>o.estado===activeFilter);
+  if(!orders.length){g.innerHTML=`<div class="empty-state"><div class="empty-icon">🍽️</div><div>Sin órdenes</div></div>`;return;}
+
+  // Priority sorting: active first oldest-first, then completed newest-first
+  const priority={'nuevo':1,'cuenta-abierta':1,'en-camino':2,'listo':3,'entregado':4,'cancelado':5,'devuelto':5};
+  orders=[...orders].sort((a,b)=>{
+    let pa=priority[a.estado]||4, pb=priority[b.estado]||4;
+    // Kitchen tickets marked listo = completed, treat as entregado priority
+    if(a._isKitchenTicket&&a.estado==='listo') pa=4;
+    if(b._isKitchenTicket&&b.estado==='listo') pb=4;
+    if(pa!==pb) return pa-pb;
+    const ta=a.fecha?.toDate?.()?.getTime()||0, tb=b.fecha?.toDate?.()?.getTime()||0;
+    // Active orders (1-3): older first (more urgent)
+    if(pa<=3) return ta-tb;
+    // Completed orders (4+): newer first
+    return tb-ta;
+  });
+
+  const stLabels={nuevo:'🔴 Nuevo','cuenta-abierta':'🟢 Cuenta abierta','en-camino':'🔵 En camino',listo:'✅ Listo',entregado:'✅ Entregado',cancelado:'❌ Cancelado'};
+  const stPills={nuevo:'pill-nuevo','cuenta-abierta':'pill-nuevo','en-camino':'pill-en-camino',listo:'pill-listo',entregado:'pill-entregado',cancelado:'pill-cancelado'};
+
+  g.innerHTML=orders.map(o=>{
+    const fechaFull=o.fecha?.toDate?o.fecha.toDate().toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'Ahora';
+    const fechaHora=o.fecha?.toDate?o.fecha.toDate().toLocaleTimeString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hour12:true}):'';
+    const fecha=fechaHora?fechaHora+' — '+o.fecha.toDate().toLocaleDateString('es-MX',{timeZone:'America/Mexico_City',day:'numeric',month:'short'}):fechaFull;
+    const isActive=['nuevo','en-camino'].includes(o.estado)||(o._isKitchenTicket&&o.estado==='nuevo');
+    const timer=isActive?getTimer(o.fecha):{html:'',mins:0,level:'ok'};
+    const timerHtml=timer.html;
+    const urgentClass=timer.level==='urgent'?' urgent':'';
+    const isSpeiPend=o.metodoPago==='spei'&&!o.pagoVerificado&&o.estado!=='cancelado'&&!(o.origen==='pos'&&o.tipo==='mesa');
+    const isPOS=o.origen==='pos';
+    const tipoPill=isPOS
+      ?(o.tipo==='mesa'?`<span class="pill pill-recoger">🪑 Mesa ${o.mesa||''}</span>`
+        :o.tipo==='llevar'?'<span class="pill pill-recoger">🥡 Para llevar</span>'
+        :'<span class="pill pill-recoger">🏪 POS</span>')
+      :(o.tipoEntrega==='recoger'?'<span class="pill pill-recoger">🏪 Recoger</span>':'<span class="pill pill-envio">🛵 Envío</span>');
+    const metodoPill=o.metodoPago==='spei'
+      ?`<span class="pill ${isSpeiPend?'pill-spei-pend':'pill-entregado'}">${isSpeiPend?'⚠️ SPEI sin verificar':'✅ SPEI verificado'}</span>`
+      :`<span class="pill" style="background:rgba(34,197,94,.08);color:var(--verde);border:1px solid rgba(34,197,94,.2)">💵 Efectivo</span>`;
+
+    const itemsHtml=(o.items||[]).map(i=>{
+      const modsHtml=(i.modificadores||[]).map(m=>{
+        if(typeof m==='string') return `<span class="mod-badge">✦ ${m}</span>`;
+        return `
+        <span class="mod-badge">
+          ✦ ${m.grupo||''}: <strong>${m.opcion||''}</strong>
+          ${(m.precio||0)>0?`<span class="mod-badge-precio">+$${m.precio}</span>`:''}
+        </span>`;
+      }).join('');
+      const qty=i.qty||i.cantidad||1;
+      return`<div class="oc-item">
+        <div class="oc-item-main">
+          <div><div class="oc-item-name">${i.nombre} ×${qty}</div></div>
+          <div class="oc-item-price">$${i.subtotal}</div>
+        </div>
+        ${modsHtml?`<div class="oc-item-mods">${modsHtml}</div>`:''}
+      </div>`;
+    }).join('');
+
+    const notas=o.cliente?.notas?`<div class="oc-notes">📝 <span>${o.cliente.notas}</span></div>`:'';
+    const descuento=o.descuento?`<div class="oc-notes" style="background:rgba(34,197,94,.06);border-color:rgba(34,197,94,.2);color:var(--verde);">🏷️ <strong>${o.descuento.codigo}</strong> — $${o.descuento.monto} de descuento${o.subtotal?` (antes $${o.subtotal})`:''}.</div>`:'';
+    const motivoRechazo=o.motivoRechazo?`<div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:10px 12px;font-size:.8rem;color:var(--rojo);margin:8px 0;line-height:1.4;"><strong>❌ Rechazado:</strong> ${esc(o.motivoRechazo)}</div>`:'';
+    const speiBox=isSpeiPend?`<div class="spei-alert-box">⚠️ <span>El cliente confirmó su transferencia. <strong>Verifica en tu banco antes de preparar.</strong></span></div>`:'';
+
+    let actions='';
+    if(o.estado==='nuevo'){
+      if(o._isKitchenTicket){
+        actions=`<button class="act-btn btn-listo" onclick="chCocina('${o.id}')">🟡 Listo</button>`;
+      } else if(isPOS){
+        actions=`<button class="act-btn btn-listo" onclick="chStatus('${o.id}','listo')">🟡 Listo</button>`;
+        if(o.tipo==='llevar') actions+=`<button class="act-btn btn-done" onclick="chStatus('${o.id}','entregado')">✅ Entregado</button>`;
+      } else {
+        actions=`<button class="act-btn ${o.tipoEntrega==='recoger'?'btn-listo':'btn-camino'}" onclick="chStatus('${o.id}','${o.tipoEntrega==='recoger'?'listo':'en-camino'}')">${o.tipoEntrega==='recoger'?'🟡 Listo':'🛵 En camino'}</button>`;
+        if(isSpeiPend) actions+=`<button class="act-btn btn-verified" onclick="verificarSPEI('${o.id}')">✅ SPEI verificado</button>`;
+        actions+=`<button class="act-btn btn-cancel" onclick="openRejectModal('${o.id}')">❌ Rechazar</button>`;
+      }
+    } else if(o.estado==='en-camino'){
+      actions=`<button class="act-btn btn-done" onclick="chStatus('${o.id}','entregado')">✅ Entregado</button>`;
+      if(isSpeiPend) actions+=`<button class="act-btn btn-verified" onclick="verificarSPEI('${o.id}')">✅ SPEI verificado</button>`;
+    } else if(o.estado==='listo'){
+      if(!o._isKitchenTicket){
+        actions=`<button class="act-btn btn-done" onclick="chStatus('${o.id}','entregado')">✅ Recogido</button>`;
+        if(isSpeiPend) actions+=`<button class="act-btn btn-verified" onclick="verificarSPEI('${o.id}')">✅ SPEI verificado</button>`;
+      }
+    }
+
+    return`<div class="order-card ${isSpeiPend?'spei-alert':''}${urgentClass}">
+      <div class="oc-top">
+        <div><div class="oc-id">#${o.id.slice(-4).toUpperCase()}</div><div class="oc-time">${fecha}</div>${timerHtml}</div>
+        <div class="oc-badges"><span class="pill ${stPills[o.estado]}">${stLabels[o.estado]||o.estado}</span>${tipoPill}${o._isKitchenTicket?'<span class="pill" style="background:rgba(249,115,22,.1);color:#f97316;border:1px solid rgba(249,115,22,.25)">🪑 Cuenta abierta</span>':metodoPill}</div>
+      </div>
+      <div class="oc-body">
+        ${isPOS||o._isKitchenTicket
+          ?`<div class="oc-cust" style="font-size:1.3rem;">🪑 ${o.tipo==='mesa'?'Mesa '+o.mesa:o.tipo==='llevar'?'Para llevar':'POS'}</div>
+            ${o._isKitchenTicket?'':`<div class="oc-detail">💳 ${o.metodoPago==='efectivo'?'Efectivo':'Tarjeta'}${o.pagocon?' — Pagó $'+o.pagocon+(o.cambio>0?' — Cambio $'+o.cambio:''):''}</div>`}`
+          :`<div class="oc-cust">👤 ${o.cliente?.nombre||'-'}</div>
+            <div class="oc-detail">📍 ${o.cliente?.direccion||'-'}${o.cliente?.colonia?' · <strong>'+o.cliente.colonia+'</strong>':''}</div>
+            <div class="oc-detail">📞 ${o.cliente?.telefono||'-'}</div>`
+        }
+        <div class="oc-items">${itemsHtml}</div>
+        ${notas}${descuento}${motivoRechazo}${speiBox}
+      </div>
+      <div class="oc-foot">
+        <div>
+          <div class="oc-total">$${o.total||(o.items||[]).reduce((s,i)=>s+(i.subtotal||i.precio||0),0)}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            ${!isPOS?`<a class="btn-wa" href="https://wa.me/52${o.cliente?.telefono?.replace(/\D/g,'')||''}?text=${encodeURIComponent(`Hola ${o.cliente?.nombre||''}, te contactamos de ${restInfo.nombre||'La Palma'} sobre tu pedido #${o.id.slice(-4).toUpperCase()} 🌴`)}" target="_blank">💬 WhatsApp</a>`:''}
+            ${o._isKitchenTicket?'':`<button class="act-btn btn-print" onclick="printTicket('${o.id}')">🖨️ Ticket</button>`}
+          </div>
+        </div>
+        <div class="oc-btns">${actions}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ====== ALARM SYSTEM — compatible iPhone/tablet ======
+let audioCtx=null;
+let soundEnabled=false;
+let alarmInterval=null;
+let alarmTimeout=null;
+let alarmType=null;
+
+// Restore saved tone
+let panelTono='uber';
+let _panelCurrentAudio=null;
+let panelSpeiTono='spei-default';
+let panelAudios={};
+
+// Auto-unlock audio on first interaction (like POS)
+function unlockPanelAudio(){
+  try{
+    if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    g.gain.setValueAtTime(0.001,audioCtx.currentTime);
+    o.start();o.stop(audioCtx.currentTime+0.05);
+    soundEnabled=true;
+  }catch(e){}
+}
+// Try immediately (Android)
+unlockPanelAudio();
+
+function getTone(){return panelTono||'uber';}
+
+function playSingleTone(type){
+  if(!soundEnabled||!audioCtx) return;
+  audioCtx.resume().then(()=>{
+    const tone=getTone();
+    if(type==='spei'){
+      if(panelSpeiTono==='spei-default') playSpeiTone();
+      else if(panelSpeiTono.startsWith('custom:')){
+        const name=panelSpeiTono.replace('custom:','');
+        const url=panelAudios[name];
+        if(url){
+          if(_panelCurrentAudio){_panelCurrentAudio.pause();_panelCurrentAudio=null;}
+          _panelCurrentAudio=new Audio(url);_panelCurrentAudio.play().catch(()=>{});
+        }
+      } else {
+        // Use one of the generated tones for SPEI
+        if(panelSpeiTono==='uber') playUber();
+        else if(panelSpeiTono==='bell') playBell();
+        else if(panelSpeiTono==='buzzer') playBuzzer();
+        else if(panelSpeiTono==='sirena') playSirena();
+        else if(panelSpeiTono==='melodia') playMelodia();
+        else if(panelSpeiTono==='urgente') playUrgente();
+        else if(panelSpeiTono==='sismica') playSismica();
+        else playSpeiTone();
+      }
+    } else if(tone.startsWith('custom:')){
+      const name=tone.replace('custom:','');
+      const url=panelAudios[name];
+      if(url){
+        if(_panelCurrentAudio){_panelCurrentAudio.pause();_panelCurrentAudio=null;}
+        _panelCurrentAudio=new Audio(url);_panelCurrentAudio.play().catch(()=>{});
+      }
+    } else {
+      if(tone==='uber') playUber();
+      else if(tone==='bell') playBell();
+      else if(tone==='buzzer') playBuzzer();
+      else if(tone==='sirena') playSirena();
+      else if(tone==='melodia') playMelodia();
+      else if(tone==='urgente') playUrgente();
+      else if(tone==='sismica') playSismica();
+      else playUber();
+    }
+  });
+}
+
+function playUber(){
+  const t=audioCtx.currentTime;
+  [[0,880,0.12],[0.15,1100,0.12],[0.30,880,0.12],[0.50,1320,0.18],[0.75,1100,0.12],[0.90,1320,0.25]].forEach(([dt,f,dur])=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.type='sine';o.frequency.setValueAtTime(f,t+dt);
+    g.gain.setValueAtTime(0,t+dt);
+    g.gain.linearRampToValueAtTime(0.4,t+dt+0.02);
+    g.gain.setValueAtTime(0.4,t+dt+dur-0.03);
+    g.gain.linearRampToValueAtTime(0.001,t+dt+dur);
+    o.start(t+dt);o.stop(t+dt+dur+0.01);
+  });
+}
+
+function playBell(){
+  const t=audioCtx.currentTime;
+  [0,0.4,0.8].forEach((dt)=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.type='sine';o.frequency.setValueAtTime(1200,t+dt);
+    o.frequency.exponentialRampToValueAtTime(800,t+dt+0.35);
+    g.gain.setValueAtTime(0,t+dt);
+    g.gain.linearRampToValueAtTime(0.45,t+dt+0.01);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dt+0.38);
+    o.start(t+dt);o.stop(t+dt+0.4);
+  });
+}
+
+function playBuzzer(){
+  const t=audioCtx.currentTime;
+  [0,0.3,0.6].forEach((dt)=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.type='square';o.frequency.setValueAtTime(440,t+dt);
+    g.gain.setValueAtTime(0,t+dt);
+    g.gain.linearRampToValueAtTime(0.25,t+dt+0.01);
+    g.gain.setValueAtTime(0.25,t+dt+0.18);
+    g.gain.linearRampToValueAtTime(0.001,t+dt+0.22);
+    o.start(t+dt);o.stop(t+dt+0.25);
+  });
+}
+
+function playSpeiTone(){
+  const t=audioCtx.currentTime;
+  [[0,660],[0.2,550],[0.4,660],[0.6,550],[0.9,770],[1.1,660]].forEach(([dt,f])=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.type='triangle';o.frequency.setValueAtTime(f,t+dt);
+    g.gain.setValueAtTime(0,t+dt);
+    g.gain.linearRampToValueAtTime(0.35,t+dt+0.02);
+    g.gain.setValueAtTime(0.35,t+dt+0.12);
+    g.gain.linearRampToValueAtTime(0.001,t+dt+0.17);
+    o.start(t+dt);o.stop(t+dt+0.2);
+  });
+}
+
+function playSirena(){
+  const t=audioCtx.currentTime;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.connect(g);g.connect(audioCtx.destination);
+  g.gain.setValueAtTime(0.3,t);
+  o.frequency.setValueAtTime(600,t);
+  o.frequency.linearRampToValueAtTime(1200,t+0.3);
+  o.frequency.linearRampToValueAtTime(600,t+0.6);
+  o.frequency.linearRampToValueAtTime(1200,t+0.9);
+  g.gain.exponentialRampToValueAtTime(0.01,t+1.0);
+  o.start();o.stop(t+1.0);
+}
+
+function playMelodia(){
+  const t=audioCtx.currentTime;
+  [[0,523,0.14],[0.15,659,0.14],[0.30,784,0.25]].forEach(([dt,f,dur])=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.frequency.setValueAtTime(f,t+dt);
+    g.gain.setValueAtTime(0,t+dt);
+    g.gain.linearRampToValueAtTime(0.35,t+dt+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dt+dur);
+    o.start(t+dt);o.stop(t+dt+dur+0.01);
+  });
+}
+
+function playUrgente(){
+  const t=audioCtx.currentTime;
+  [0,0.15,0.3,0.45].forEach(dt=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.type='square';o.frequency.setValueAtTime(1000,t+dt);
+    g.gain.setValueAtTime(0,t+dt);
+    g.gain.linearRampToValueAtTime(0.25,t+dt+0.01);
+    g.gain.setValueAtTime(0.25,t+dt+0.08);
+    g.gain.linearRampToValueAtTime(0.001,t+dt+0.12);
+    o.start(t+dt);o.stop(t+dt+0.13);
+  });
+}
+
+function playSismica(){
+  const t=audioCtx.currentTime;
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.connect(g);g.connect(audioCtx.destination);
+  o.frequency.setValueAtTime(480,t);
+  o.frequency.linearRampToValueAtTime(960,t+1.0);
+  o.frequency.linearRampToValueAtTime(480,t+2.0);
+  g.gain.setValueAtTime(0.35,t);
+  g.gain.exponentialRampToValueAtTime(0.01,t+2.2);
+  o.start();o.stop(t+2.2);
+}
+
+// ====== FULLSCREEN ALERT ======
+function triggerAlert(type, orderId){
+  // Dismiss any existing alert first
+  if(alarmInterval){clearInterval(alarmInterval);alarmInterval=null;}
+  if(_panelCurrentAudio){_panelCurrentAudio.pause();_panelCurrentAudio.currentTime=0;_panelCurrentAudio=null;}
+  alarmType=type;
+  const el=document.getElementById('fs-alert');
+  const icon=document.getElementById('alert-icon');
+  const title=document.getElementById('alert-title');
+  const id=document.getElementById('alert-id');
+  
+  el.className='fs-alert active tipo-'+type;
+  if(type==='spei'){
+    icon.textContent='🏦';
+    title.textContent='PAGO SPEI';
+  } else {
+    icon.textContent='🔔';
+    title.textContent='NUEVO PEDIDO';
+  }
+  id.textContent='#'+orderId;
+  
+  // Play sound if enabled
+  if(soundEnabled){
+    playSingleTone(type);
+    const toneVal=type==='spei'?panelSpeiTono:panelTono;
+    const isCustom=toneVal.startsWith('custom:');
+    if(isCustom){
+      // Use 'ended' event to replay - no overlap possible
+      const replayCustom=()=>{
+        if(!document.getElementById('fs-alert').classList.contains('active')) return;
+        playSingleTone(type);
+        if(_panelCurrentAudio) _panelCurrentAudio.addEventListener('ended',replayCustom,{once:true});
+      };
+      if(_panelCurrentAudio) _panelCurrentAudio.addEventListener('ended',replayCustom,{once:true});
+    } else {
+      alarmInterval=setInterval(()=>playSingleTone(type),2500);
+    }
+  }
+}
+
+window.dismissAlert=()=>{
+  const el=document.getElementById('fs-alert');
+  el.classList.remove('active');
+  if(alarmInterval){clearInterval(alarmInterval);alarmInterval=null;}
+  if(_panelCurrentAudio){
+    try{_panelCurrentAudio.pause();_panelCurrentAudio.currentTime=0;}catch(e){}
+    _panelCurrentAudio=null;
+  }
+  alarmType=null;
+};
+
+// Legacy playSound wrapper
+function playSound(type){}
+
+// ====== REJECT MODAL ======
+let rejectOrderId=null;
+window.openRejectModal=(id)=>{
+  dismissAlert();
+  rejectOrderId=id;
+  document.querySelectorAll('.reason-opt').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('reject-custom').value='';
+  document.getElementById('reject-overlay').classList.add('open');lockScroll();
+};
+window.closeRejectModal=()=>{
+  document.getElementById('reject-overlay').classList.remove('open');unlockScroll();
+  rejectOrderId=null;
+};
+window.selectReason=(el,text)=>{
+  document.querySelectorAll('.reason-opt').forEach(r=>r.classList.remove('selected'));
+  el.classList.add('selected');
+  if(text) document.getElementById('reject-custom').value=text;
+  else document.getElementById('reject-custom').focus();
+};
+async function revertDescuento(orden){
+  if(!orden.descuento||!orden.descuento.id) return;
+  try{
+    if(orden.descuento.tipo==='promo'){
+      // Read promo, remove client from usadoPor, decrement counter
+      const promoSnap=await getDoc(doc(db,'promos',orden.descuento.id));
+      if(promoSnap.exists()){
+        const p=promoSnap.data();
+        const usadoPor=(p.usadoPor||[]).filter(u=>u.ordenId!==orden.id);
+        await updateDoc(doc(db,'promos',orden.descuento.id),{
+          usosActuales:Math.max(0,(p.usosActuales||1)-1),
+          usadoPor
+        });
+      }
+    } else {
+      await updateDoc(doc(db,'descuentos',orden.descuento.id),{usado:false,usadoEn:null,ordenId:null});
+    }
+  }catch(e){}
+}
+
+window.confirmReject=async()=>{
+  const motivo=document.getElementById('reject-custom').value.trim();
+  if(!motivo){showToast('Escribe o elige un motivo ⚠️');return;}
+  if(!rejectOrderId) return;
+  const orden=allOrders.find(o=>o.id===rejectOrderId);
+  await updateDoc(doc(db,'ordenes',rejectOrderId),{estado:'cancelado',motivoRechazo:motivo});
+  if(orden) await revertDescuento(orden);
+  closeRejectModal();
+  showToast('Pedido rechazado');
+};
+window.verificarSPEI=async(id)=>{dismissAlert();await updateDoc(doc(db,'ordenes',id),{pagoVerificado:true});showToast('✅ SPEI marcado como verificado');};
+
+window.chStatus=async(id,status)=>{dismissAlert();await updateDoc(doc(db,'ordenes',id),{estado:status});};
+window.chCocina=async(id)=>{dismissAlert();try{await updateDoc(doc(db,'ticketsCocina',id),{estado:'listo'});}catch(e){showToast('Error: '+e.message,true);}};
+
+// Full re-render every 5 minutes as safety backup
+setInterval(()=>{ if(allOrders.length) renderOrders(); }, 300000);
+
+// Live timer update every second (no DOM rebuild, just update timer badges)
+setInterval(()=>{
+  document.querySelectorAll('[data-timer]').forEach(el=>{
+    const ts=parseInt(el.dataset.timer);
+    if(!ts) return;
+    const ms=Date.now()-ts;
+    const mins=Math.floor(ms/60000);
+    const secs=Math.floor((ms%60000)/1000);
+    const timeStr=mins<1?secs+'s':mins+':'+(secs<10?'0':'')+secs;
+    // Update text
+    if(mins<10){el.textContent='⏱ '+timeStr;el.className='timer-badge timer-ok';}
+    else if(mins<15){el.textContent='⚠️ '+timeStr;el.className='timer-badge timer-warn';}
+    else{el.textContent='🔥 '+timeStr+' — ¡Urgente!';el.className='timer-badge timer-urgent';}
+    // Update card urgency class
+    const card=el.closest('.order-card');
+    if(card){
+      if(mins>=15) card.classList.add('urgent');
+      else card.classList.remove('urgent');
+    }
+  });
+},1000);
+
+window.printTicket=(id)=>{
+  const o=allOrders.find(x=>x.id===id); if(!o) return;
+  const fecha=o.fecha?.toDate?o.fecha.toDate().toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'Ahora';
+  const isPOS=o.origen==='pos';
+  const itemsHtml=(o.items||[]).map(i=>{
+    const mods=(i.modificadores||i.mods||[]).map(m=>{
+      if(typeof m==='string') return `<div class="mod">  ↳ ${m}</div>`;
+      return `<div class="mod">  ↳ ${(m.grupo||'')}: ${m.opcion||''}${(m.precio||0)>0?' +$'+m.precio:''}</div>`;
+    }).join('');
+    const qty=i.qty||i.cantidad||1;
+    return`<div><b>${i.nombre}</b> x${qty} <span style="float:right">$${(i.subtotal||i.precio*qty)}</span></div>${mods}`;
+  }).join('');
+  let pagoTxt='';
+  if(o.metodoPago==='efectivo') pagoTxt='Efectivo';
+  else if(o.metodoPago==='tarjeta') pagoTxt='Tarjeta';
+  else if(o.metodoPago==='transferencia') pagoTxt='Transferencia';
+  else if(o.metodoPago==='spei') pagoTxt='SPEI'+(o.pagoVerificado?' ✓':' (pendiente)');
+  else pagoTxt=o.metodoPago||'—';
+  let entregaTxt='';
+  if(isPOS){
+    if(o.tipo==='mesa') entregaTxt='Mesa '+(o.mesa||'');
+    else if(o.tipo==='llevar') entregaTxt='Para llevar';
+    else entregaTxt='POS';
+  } else {
+    entregaTxt=o.tipoEntrega==='recoger'?'Recoger en tienda':'Envio a domicilio';
+  }
+  const html=`
+    <h2>LA PALMA</h2>
+    <div class="center">Restaurante</div>
+    <hr>
+    <div><b>Pedido #${o.id.slice(-4).toUpperCase()}</b></div>
+    <div>${fecha}</div>
+    <hr>
+    <div><b>${entregaTxt}</b></div>
+    ${!isPOS?`<div>${o.cliente?.nombre||'-'}</div><div>Tel: ${o.cliente?.telefono||'-'}</div>${o.tipoEntrega==='envio'?`<div>Dir: ${o.cliente?.direccion||'-'}</div>${o.cliente?.colonia?`<div>Col: ${o.cliente.colonia}</div>`:''}`:''}`:
+    `${o.tipo==='mesa'?`<div style="font-size:1.2em"><b>MESA ${o.mesa||''}</b></div>`:''}`}
+    <hr>
+    ${itemsHtml}
+    <hr>
+    ${o.descuento?`<div>Desc: -$${o.descuento.monto}${o.descuento.codigo?.startsWith('AUTO_')?'':' ('+o.descuento.codigo+')'}</div>`:''}
+    ${o.costoEnvio?`<div>Envio: +$${o.costoEnvio}</div>`:''}
+    <div class="total">TOTAL: $${o.total}</div>
+    <div>Pago: ${pagoTxt}</div>
+    ${isPOS&&o.pagocon?`<div>Pago: $${o.pagocon}${o.cambio>0?' | Cambio: $'+o.cambio:''}</div>`:''}
+    ${o.cliente?.notas?`<hr><div>Notas: ${o.cliente.notas}</div>`:''}
+    <hr>
+    <div class="center">Gracias por su preferencia</div>`;
+  document.getElementById('ticket-content').innerHTML=html;
+  document.getElementById('ticket-print-area').innerHTML=html;
+  document.getElementById('ticket-overlay').classList.add('open');lockScroll();
+};
+
+window.printTicketCocina=(id,data)=>{
+  const fecha=data.fecha?.toDate?data.fecha.toDate().toLocaleString('es-MX',{timeZone:'America/Mexico_City',hour:'2-digit',minute:'2-digit',hour12:true}):'';
+  const itemsHtml=(data.items||[]).map(i=>{
+    const qty=i.qty||1;
+    const mods=(i.modificadores||[]).map(m=>{
+      if(typeof m==='string') return '<div class="t-mod">  + '+m+'</div>';
+      return '<div class="t-mod">  + '+(m.opcion||m.grupo||'')+'</div>';
+    }).join('');
+    return '<div class="t-row"><span class="t-name">'+qty+'x '+i.nombre+'</span><span class="t-price">$'+(i.subtotal||i.precio*qty)+'</span></div>'+mods;
+  }).join('');
+  const html='<div class="t-header">COCINA</div>'+
+    '<div class="t-order">MESA '+(data.mesa||'?')+'</div>'+
+    '<div class="t-sub">'+fecha+'</div>'+
+    '<div class="t-line"></div>'+
+    itemsHtml+
+    '<div class="t-line"></div>'+
+    '<div class="t-cut"></div>';
+  document.getElementById('ticket-print-area').innerHTML=html;
+};
+
+window.closeTicket=()=>{document.getElementById('ticket-overlay').classList.remove('open');unlockScroll();};
+
+window.doPrint=()=>{
+  document.getElementById('ticket-print-area').style.display='block';
+  window.print();
+  setTimeout(()=>document.getElementById('ticket-print-area').style.display='none', 1000);
+};
+
+function esc(s){return s?s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'):'';} 
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.style.background='#22c55e'; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Keep screen on
+let _wakeLock=null;
+async function requestWakeLock(){
+  try{if('wakeLock' in navigator){_wakeLock=await navigator.wakeLock.request('screen');_wakeLock.addEventListener('release',()=>{_wakeLock=null;});}}catch(e){}
+}
+requestWakeLock();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')requestWakeLock();});
+
+// Firestore heartbeat: verify connection, reconnect only if dead
+let _heartbeatTimer=null;
+function resetHeartbeat(){
+  clearTimeout(_heartbeatTimer);
+  _heartbeatTimer=setTimeout(firestoreHeartbeat,300000);
+}
+async function firestoreHeartbeat(){
+  try{
+    await Promise.race([getDoc(doc(db,'config','pagos')),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
+  }catch(e){
+    console.warn('Firestore heartbeat failed, reconnecting...');
+    try{
+      await disableNetwork(db);
+      await new Promise(r=>setTimeout(r,2000));
+      await enableNetwork(db);
+    }catch(e2){
+      console.warn('Firestore reconnect failed, reloading...');
+      location.reload();
+    }
+  }
+  resetHeartbeat();
+}
+resetHeartbeat();
+window.addEventListener('online',()=>setTimeout(firestoreHeartbeat,5000));
+</script>
+
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/panel/sw.js',{scope:'/panel/'}).catch(()=>{});}
+</script>
+</body>
+</html>

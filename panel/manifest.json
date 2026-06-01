@@ -1,0 +1,25 @@
+{
+  "name": "La Palma — Panel de Cocina",
+  "short_name": "La Palma Cocina",
+  "description": "Panel de órdenes para cocina",
+  "start_url": "/panel/",
+  "scope": "/panel/",
+  "id": "lapalma-panel",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#f5c842",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "orientation": "portrait"
+}
