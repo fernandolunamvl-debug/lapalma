@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>La Palma — Admin</title>
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
@@ -268,7 +268,7 @@ textarea.short{height:60px;resize:none;}
 </style>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script>
-(function(){var v='20260416o',k='lp-admin-v';if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(sw){sw.unregister();});setTimeout(function(){location.reload();},300);}).catch(function(){location.reload();});else location.reload();}})();
+(function(){var v='20260530b',k='lp-admin-v';if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(sw){sw.unregister();});setTimeout(function(){location.reload();},300);}).catch(function(){location.reload();});else location.reload();}})();
 </script>
 </head>
 <body>
@@ -307,6 +307,7 @@ textarea.short{height:60px;resize:none;}
       <div class="tab" onclick="showTab('config',this)">⚙️ Config</div>
       <div class="tab" onclick="showTab('seguridad',this)">🔐 Seguridad</div>
       <div class="tab" onclick="showTab('notifs',this)">📢 Notif.</div>
+      <div class="tab" onclick="showTab('diamantes',this)">💎 Diamantes</div>
     </div>
   </div>
   <div class="main">
@@ -369,6 +370,35 @@ textarea.short{height:60px;resize:none;}
             <div style="font-weight:800;color:#3b82f6;font-size:1.1rem;" id="d-online">$0</div>
           </div>
         </div>
+      </div>
+      <!-- FREE FIRE -->
+      <div style="margin-top:16px;background:var(--surface2);border:1px solid rgba(0,245,255,.25);border-radius:14px;padding:16px;">
+        <div style="font-size:.78rem;color:#00f5ff;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;font-weight:700;">💎 Ganancias Free Fire</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.15);text-align:center;">
+            <div style="font-size:.72rem;color:var(--muted);">💰 Ganancia</div>
+            <div style="font-weight:900;color:var(--verde);font-size:1.4rem;" id="d-ff-ganancia">$0</div>
+          </div>
+          <div style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:rgba(0,245,255,.05);border:1px solid rgba(0,245,255,.15);text-align:center;">
+            <div style="font-size:.72rem;color:var(--muted);">🎮 Recargas</div>
+            <div style="font-weight:800;color:#00f5ff;font-size:1.1rem;" id="d-ff-num">0</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+          <div style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);text-align:center;">
+            <div style="font-size:.72rem;color:var(--muted);">Vendido</div>
+            <div style="font-weight:700;color:var(--crema);font-size:.95rem;" id="d-ff-venta">$0</div>
+          </div>
+          <div style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);text-align:center;">
+            <div style="font-size:.72rem;color:var(--muted);">Costo compra</div>
+            <div style="font-weight:700;color:var(--crema);font-size:.95rem;" id="d-ff-compra">$0</div>
+          </div>
+          <div style="flex:1;min-width:90px;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);text-align:center;">
+            <div style="font-size:.72rem;color:var(--muted);">Comisiones</div>
+            <div style="font-weight:700;color:var(--crema);font-size:.95rem;" id="d-ff-comision">$0</div>
+          </div>
+        </div>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:8px;text-align:center;">Solo recargas marcadas como entregadas (pagadas en tienda).</div>
       </div>
     </div>
     <div class="section" id="sec-menu">
@@ -862,6 +892,88 @@ textarea.short{height:60px;resize:none;}
       </div>
 
       <div id="sec-status" style="font-size:.78rem;color:var(--muted);text-align:center;min-height:20px;"></div>
+    </div>
+
+    <!-- DIAMANTES SECTION -->
+    <div class="section" id="sec-diamantes">
+      <div style="font-family:'Inter',sans-serif;font-size:1.2rem;color:var(--dorado);margin-bottom:6px;font-weight:800;">💎 Diamantes VIP</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:20px;">Configura los paquetes que se muestran en la página de venta de diamantes.</div>
+
+      <div class="cfg-box" style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <div style="font-weight:700;color:var(--crema);font-size:.95rem;">⚙️ Ajustes generales</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface);border-radius:10px;cursor:pointer;margin-bottom:10px;">
+          <input type="checkbox" id="dia-activo" style="width:18px;height:18px;flex-shrink:0;">
+          <span style="font-size:.85rem;color:var(--crema);font-weight:600;">Tienda de diamantes activa</span>
+        </label>
+        <label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:4px;">WhatsApp de pedidos (con código país, sin +)</label>
+        <input type="text" id="dia-whatsapp" placeholder="5212291234567" style="width:100%;padding:10px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;color:var(--crema);font-family:'Inter',sans-serif;font-size:.85rem;box-sizing:border-box;">
+      </div>
+
+      <div class="cfg-box" style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;">
+        <div style="font-weight:700;color:var(--crema);font-size:.95rem;margin-bottom:4px;">💳 Métodos de pago</div>
+        <div style="font-size:.74rem;color:var(--muted);margin-bottom:12px;">Activa los métodos que el cliente podrá elegir al pedir.</div>
+        <label style="display:flex;align-items:center;gap:10px;padding:11px;background:var(--surface);border-radius:10px;cursor:pointer;margin-bottom:8px;">
+          <input type="checkbox" id="dia-pay-efectivo" style="width:18px;height:18px;flex-shrink:0;">
+          <span style="font-size:.85rem;color:var(--crema);font-weight:600;">💵 Efectivo en local</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:11px;background:var(--surface);border-radius:10px;cursor:pointer;margin-bottom:8px;">
+          <input type="checkbox" id="dia-pay-spei" style="width:18px;height:18px;flex-shrink:0;">
+          <span style="font-size:.85rem;color:var(--crema);font-weight:600;">🏦 SPEI / Transferencia <span style="font-size:.72rem;color:var(--muted);">(usa tus datos bancarios)</span></span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;padding:11px;background:var(--surface);border-radius:10px;cursor:pointer;">
+          <input type="checkbox" id="dia-pay-tarjeta" style="width:18px;height:18px;flex-shrink:0;">
+          <span style="font-size:.85rem;color:var(--crema);font-weight:600;">💳 Tarjeta en local</span>
+        </label>
+      </div>
+
+      <div class="cfg-box" style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div style="font-weight:700;color:var(--crema);font-size:.95rem;">🏪 Locales (pago en efectivo)</div>
+          <button onclick="addLocalDiamante()" style="font-size:.72rem;padding:6px 12px;border-radius:8px;border:1px solid rgba(245,200,66,.3);background:rgba(245,200,66,.06);color:var(--dorado);cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;">+ Agregar</button>
+        </div>
+        <div style="font-size:.74rem;color:var(--muted);margin-bottom:12px;">Donde el cliente puede ir a pagar en efectivo.</div>
+        <div id="dia-locales-list"></div>
+      </div>
+
+      <div class="cfg-box" style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;">
+        <div style="font-weight:700;color:var(--crema);font-size:.95rem;margin-bottom:4px;">🫧 Burbuja en el menú</div>
+        <div style="font-size:.74rem;color:var(--muted);margin-bottom:12px;">Botón flotante que aparece en el menú del restaurante y lleva a comprar diamantes.</div>
+        <label style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface);border-radius:10px;cursor:pointer;margin-bottom:12px;">
+          <input type="checkbox" id="dia-burbuja-activa" style="width:18px;height:18px;flex-shrink:0;">
+          <span style="font-size:.85rem;color:var(--crema);font-weight:600;">Mostrar burbuja en el menú</span>
+        </label>
+        <div id="dia-burbuja-preview" style="display:none;text-align:center;margin-bottom:12px;">
+          <img id="dia-burbuja-img" src="" alt="" style="max-width:120px;border-radius:12px;border:1px solid var(--border);">
+        </div>
+        <label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:6px;">Imagen de la burbuja</label>
+        <input type="file" id="dia-burbuja-file" accept="image/*" onchange="uploadBurbujaImg()" style="width:100%;font-size:.8rem;color:var(--crema);margin-bottom:6px;">
+        <div id="dia-burbuja-status" style="font-size:.74rem;color:var(--muted);min-height:16px;margin-bottom:12px;"></div>
+        <label style="font-size:.78rem;color:var(--muted);display:block;margin-bottom:6px;">Comportamiento</label>
+        <select id="dia-burbuja-modo" style="width:100%;padding:10px;background:var(--surface);border:1.5px solid var(--border);border-radius:10px;color:var(--crema);font-family:'Inter',sans-serif;font-size:.85rem;box-sizing:border-box;">
+          <option value="fija">📌 Fija (siempre visible)</option>
+          <option value="cerrable">✕ El cliente puede cerrarla</option>
+          <option value="movible">✋ El cliente puede moverla con el dedo</option>
+        </select>
+      </div>
+
+      <div class="cfg-box" style="background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="font-weight:700;color:var(--crema);font-size:.95rem;">💎 Paquetes</div>
+          <button onclick="addPaqueteDiamante()" style="font-size:.72rem;padding:6px 12px;border-radius:8px;border:1px solid rgba(245,200,66,.3);background:rgba(245,200,66,.06);color:var(--dorado);cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;">+ Agregar</button>
+        </div>
+        <div id="dia-paquetes-list"></div>
+      </div>
+
+      <button onclick="guardarDiamantes()" style="width:100%;padding:14px;border-radius:12px;border:none;background:var(--dorado);color:#1a0a00;font-family:'Inter',sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;">💾 Guardar diamantes</button>
+      <div id="dia-status" style="font-size:.78rem;color:var(--muted);text-align:center;min-height:20px;margin-top:10px;"></div>
+
+      <div class="cfg-box" style="background:var(--surface2);border:1px solid rgba(0,245,255,.25);border-radius:16px;padding:20px;margin-top:20px;">
+        <div style="font-weight:700;color:#00f5ff;font-size:.95rem;margin-bottom:4px;">🎮 Pedidos de recarga</div>
+        <div style="font-size:.74rem;color:var(--muted);margin-bottom:12px;">Recargas Free Fire de los últimos 7 días, separadas de las órdenes del restaurante.</div>
+        <div id="dia-pedidos-list"></div>
+      </div>
     </div>
 
 <div class="modal-overlay" id="desc-modal">
@@ -1405,7 +1517,7 @@ function startListeners(){
   const sevenDaysTs=Timestamp.fromDate(sevenDaysAgo);
   onSnapshot(query(collection(db,'ordenes'),where('fecha','>=',sevenDaysTs),orderBy('fecha','desc')),snap=>{
     ordersData=snap.docs.map(d=>({id:d.id,...d.data()}));
-    renderOrders(); updateDash();
+    renderOrders(); updateDash(); renderDiamantesPedidos();
   });
   onSnapshot(collection(db,'descuentos'),snap=>{
     descData=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.fecha||'')>(a.fecha||'')?1:-1);
@@ -1526,6 +1638,22 @@ function updateDash(){
   const onlineTotal=activas.filter(o=>o.origen!=='pos').reduce((s,o)=>s+(o.total||0),0);
   document.getElementById('d-pos').textContent='$'+posTotal.toLocaleString();
   document.getElementById('d-online').textContent='$'+onlineTotal.toLocaleString();
+
+  // Free Fire: solo recargas entregadas (pagadas en tienda)
+  const ffEntregadas=filtered.filter(o=>o.esDiamantes&&o.estado==='entregado');
+  let ffVenta=0,ffCompra=0,ffComision=0;
+  ffEntregadas.forEach(o=>{
+    const d=o.diamantes||{};
+    ffVenta+=Number(d.venta)||Number(o.total)||0;
+    ffCompra+=Number(d.compra)||0;
+    ffComision+=Number(d.comision)||0;
+  });
+  const ffGanancia=ffVenta-ffCompra+ffComision;
+  document.getElementById('d-ff-ganancia').textContent='$'+ffGanancia.toLocaleString('es-MX');
+  document.getElementById('d-ff-num').textContent=ffEntregadas.length;
+  document.getElementById('d-ff-venta').textContent='$'+ffVenta.toLocaleString('es-MX');
+  document.getElementById('d-ff-compra').textContent='$'+ffCompra.toLocaleString('es-MX');
+  document.getElementById('d-ff-comision').textContent='$'+ffComision.toLocaleString('es-MX');
 }
 
 // ====== MENU ======
@@ -2377,7 +2505,7 @@ window.setOrdFilter=(filter,el)=>{
 
 function renderOrders(){
   const g=document.getElementById('orders-grid');
-  let data=ordersData;
+  let data=ordersData.filter(o=>!o.esDiamantes);
   if(adminOrdFilter==='pos') data=data.filter(o=>o.origen==='pos');
   else if(adminOrdFilter==='online') data=data.filter(o=>o.origen!=='pos');
   if(!data.length){g.innerHTML='<div style="color:var(--muted);padding:20px">Sin órdenes '+(adminOrdFilter==='todos'?'':adminOrdFilter==='pos'?'POS':'online')+'</div>';return;}
@@ -2958,6 +3086,239 @@ window.guardarMesas=async()=>{
     cuentasAbiertas:document.getElementById('cfg-cuentas-abiertas').checked
   });
   showToast('🪑 Configuración guardada');
+};
+
+// ───── DIAMANTES VIP ─────
+const DIA_DEFAULT=[
+  {dia:110,bonus:'100 + 10 Bonus',compra:0,precio:19,comision:0,desc:0,etiqueta:'',popular:false},
+  {dia:341,bonus:'310 + 31 Bonus',compra:0,precio:59,comision:0,desc:0,etiqueta:'',popular:false},
+  {dia:572,bonus:'520 + 52 Bonus',compra:0,precio:99,comision:0,desc:0,etiqueta:'',popular:true},
+  {dia:1166,bonus:'1060 + 106 Bonus',compra:0,precio:199,comision:0,desc:0,etiqueta:'',popular:false},
+  {dia:2398,bonus:'2180 + 218 Bonus',compra:0,precio:379,comision:0,desc:0,etiqueta:'',popular:false},
+  {dia:6160,bonus:'5600 + 560 Bonus',compra:0,precio:949,comision:0,desc:0,etiqueta:'',popular:false}
+];
+let _diaPaquetes=[];
+let _burbujaImg='';
+let _diaLocales=[];
+onSnapshot(doc(db,'config','diamantes'),snap=>{
+  if(snap.exists()){
+    const d=snap.data();
+    document.getElementById('dia-activo').checked=d.activo!==false;
+    document.getElementById('dia-whatsapp').value=d.whatsapp||'';
+    const pm=d.metodosPago||{};
+    document.getElementById('dia-pay-efectivo').checked=pm.efectivo!==false;
+    document.getElementById('dia-pay-spei').checked=pm.spei===true;
+    document.getElementById('dia-pay-tarjeta').checked=pm.tarjeta===true;
+    _diaLocales=Array.isArray(d.locales)?d.locales.slice():[];
+    renderLocalesDiamante();
+    const b=d.burbuja||{};
+    document.getElementById('dia-burbuja-activa').checked=b.activa===true;
+    document.getElementById('dia-burbuja-modo').value=b.modo||'fija';
+    if(b.imagen){document.getElementById('dia-burbuja-img').src=b.imagen;document.getElementById('dia-burbuja-preview').style.display='block';_burbujaImg=b.imagen;}
+    else{document.getElementById('dia-burbuja-preview').style.display='none';_burbujaImg='';}
+    _diaPaquetes=Array.isArray(d.paquetes)&&d.paquetes.length?d.paquetes.map(p=>({dia:p.dia||0,bonus:p.bonus||'',compra:p.compra||0,precio:p.precio||0,comision:p.comision||0,desc:p.desc||0,etiqueta:p.etiqueta||'',popular:p.popular===true})):DIA_DEFAULT.slice();
+  } else {
+    document.getElementById('dia-activo').checked=true;
+    _diaPaquetes=DIA_DEFAULT.slice();
+  }
+  renderPaquetesDiamante();
+});
+
+function gananciaPaquete(p){ return ((Number(p.precio)||0)-(Number(p.desc)||0))-(Number(p.compra)||0)+(Number(p.comision)||0); }
+
+function renderLocalesDiamante(){
+  const el=document.getElementById('dia-locales-list');
+  if(!el) return;
+  if(!_diaLocales.length){el.innerHTML='<div style="font-size:.76rem;color:var(--muted);padding:6px;text-align:center;">Sin locales — agrega uno</div>';return;}
+  const inp='width:100%;padding:8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;color:var(--crema);font-family:\'Inter\',sans-serif;font-size:.82rem;box-sizing:border-box;';
+  const lbl='font-size:.7rem;color:var(--muted);display:block;margin-bottom:3px;';
+  el.innerHTML=_diaLocales.map((l,i)=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:.8rem;color:var(--dorado);font-weight:700;">Local ${i+1}</span>
+      <button onclick="removeLocalDiamante(${i})" style="background:none;border:none;color:var(--rojo);cursor:pointer;font-size:.9rem;padding:2px 6px;">✕</button>
+    </div>
+    <label style="${lbl}">🏪 Nombre</label>
+    <input type="text" value="${esc(l.nombre||'')}" onchange="updLocalDiamante(${i},'nombre',this.value)" placeholder="Ej: Sucursal Centro" style="${inp}margin-bottom:8px;">
+    <label style="${lbl}">📍 Dirección</label>
+    <input type="text" value="${esc(l.direccion||'')}" onchange="updLocalDiamante(${i},'direccion',this.value)" placeholder="Calle, número, colonia" style="${inp}margin-bottom:8px;">
+    <label style="${lbl}">🕐 Horario</label>
+    <input type="text" value="${esc(l.horario||'')}" onchange="updLocalDiamante(${i},'horario',this.value)" placeholder="Ej: Lun-Dom 10am-9pm" style="${inp}margin-bottom:8px;">
+    <label style="${lbl}">🗺️ Link de mapa (Google Maps)</label>
+    <input type="text" value="${esc(l.mapa||'')}" onchange="updLocalDiamante(${i},'mapa',this.value)" placeholder="https://maps.app.goo.gl/..." style="${inp}">
+  </div>`).join('');
+}
+window.updLocalDiamante=(i,campo,val)=>{ _diaLocales[i][campo]=val; };
+window.addLocalDiamante=()=>{ _diaLocales.push({nombre:'',direccion:'',horario:'',mapa:''}); renderLocalesDiamante(); showToast('Local agregado — recuerda guardar'); };
+window.removeLocalDiamante=(i)=>{ if(!confirm('¿Eliminar este local?'))return; _diaLocales.splice(i,1); renderLocalesDiamante(); showToast('Local eliminado — recuerda guardar'); };
+
+function renderPaquetesDiamante(){
+  const el=document.getElementById('dia-paquetes-list');
+  if(!_diaPaquetes.length){el.innerHTML='<div style="font-size:.78rem;color:var(--muted);padding:8px;text-align:center;">Sin paquetes — agrega uno</div>';return;}
+  const inp='width:100%;padding:8px;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;color:var(--crema);font-family:\'Inter\',sans-serif;font-size:.85rem;box-sizing:border-box;';
+  const lbl='font-size:.7rem;color:var(--muted);display:block;margin-bottom:3px;';
+  el.innerHTML=_diaPaquetes.map((p,i)=>{
+    const g=gananciaPaquete(p);
+    const gColor=g>0?'var(--verde)':(g<0?'var(--rojo)':'var(--muted)');
+    const desc=Number(p.desc)||0;
+    const precioFinal=(Number(p.precio)||0)-desc;
+    const promoLine=desc>0?`<div style="font-size:.74rem;color:var(--verde);margin-top:4px;">Precio con promo: <s style="color:var(--muted);">$${(Number(p.precio)||0).toLocaleString('es-MX')}</s> → <b>$${precioFinal.toLocaleString('es-MX')}</b></div>`:'';
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <span style="font-size:.8rem;color:var(--dorado);font-weight:700;">Paquete ${i+1}</span>
+      <button onclick="removePaqueteDiamante(${i})" style="background:none;border:none;color:var(--rojo);cursor:pointer;font-size:.9rem;padding:2px 6px;">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div><label style="${lbl}">💎 Diamantes</label>
+        <input type="number" value="${esc(String(p.dia))}" onchange="updPaqueteDiamante(${i},'dia',this.value)" style="${inp}"></div>
+      <div><label style="${lbl}">🏷️ Etiqueta bonus</label>
+        <input type="text" value="${esc(p.bonus||'')}" onchange="updPaqueteDiamante(${i},'bonus',this.value)" placeholder="100 + 10 Bonus" style="${inp}"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div><label style="${lbl}">🛒 Compra $</label>
+        <input type="number" value="${esc(String(p.compra))}" onchange="updPaqueteDiamante(${i},'compra',this.value)" style="${inp}"></div>
+      <div><label style="${lbl}">💲 Venta $</label>
+        <input type="number" value="${esc(String(p.precio))}" onchange="updPaqueteDiamante(${i},'precio',this.value)" style="${inp}"></div>
+      <div><label style="${lbl}">💵 Comisión $</label>
+        <input type="number" value="${esc(String(p.comision))}" onchange="updPaqueteDiamante(${i},'comision',this.value)" style="${inp}"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;">
+      <div><label style="${lbl}">🔻 Descuento promo $</label>
+        <input type="number" value="${esc(String(p.desc||0))}" onchange="updPaqueteDiamante(${i},'desc',this.value)" placeholder="0" style="${inp}"></div>
+      <div><label style="${lbl}">🏷️ Etiqueta promo</label>
+        <input type="text" value="${esc(p.etiqueta||'')}" onchange="updPaqueteDiamante(${i},'etiqueta',this.value)" placeholder="Ej: -$5, PROMO" style="${inp}"></div>
+    </div>
+    ${promoLine}
+    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border-radius:8px;padding:7px 10px;margin:8px 0;">
+      <span style="font-size:.74rem;color:var(--muted);">Ganancia x venta (venta − desc − compra + comisión)</span>
+      <span style="font-size:.9rem;font-weight:800;color:${gColor};">$${g.toLocaleString('es-MX')}</span>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.8rem;color:var(--crema);">
+      <input type="checkbox" ${p.popular?'checked':''} onchange="updPaqueteDiamante(${i},'popular',this.checked)" style="width:16px;height:16px;flex-shrink:0;"> ⚡ Marcar como "Más vendido"
+    </label>
+  </div>`;}).join('');
+}
+
+window.updPaqueteDiamante=(i,campo,val)=>{
+  if(campo==='dia'||campo==='precio'||campo==='compra'||campo==='comision'||campo==='desc') _diaPaquetes[i][campo]=parseFloat(val)||0;
+  else if(campo==='popular') _diaPaquetes[i][campo]=val===true;
+  else _diaPaquetes[i][campo]=val;
+  if(campo!=='bonus'&&campo!=='etiqueta') renderPaquetesDiamante();
+};
+
+window.addPaqueteDiamante=()=>{
+  _diaPaquetes.push({dia:0,bonus:'',compra:0,precio:0,comision:0,desc:0,etiqueta:'',popular:false});
+  renderPaquetesDiamante();
+  showToast('Paquete agregado — recuerda guardar');
+};
+
+window.removePaqueteDiamante=(i)=>{
+  if(!confirm('¿Eliminar este paquete?'))return;
+  _diaPaquetes.splice(i,1);
+  renderPaquetesDiamante();
+  showToast('Paquete eliminado — recuerda guardar');
+};
+
+window.guardarDiamantes=async()=>{
+  const wa=document.getElementById('dia-whatsapp').value.replace(/[^0-9]/g,'');
+  await setDoc(doc(db,'config','diamantes'),{
+    activo:document.getElementById('dia-activo').checked,
+    whatsapp:wa,
+    paquetes:_diaPaquetes,
+    metodosPago:{
+      efectivo:document.getElementById('dia-pay-efectivo').checked,
+      spei:document.getElementById('dia-pay-spei').checked,
+      tarjeta:document.getElementById('dia-pay-tarjeta').checked
+    },
+    locales:_diaLocales,
+    burbuja:{
+      activa:document.getElementById('dia-burbuja-activa').checked,
+      modo:document.getElementById('dia-burbuja-modo').value,
+      imagen:_burbujaImg||null
+    }
+  },{merge:true});
+  showToast('💎 Diamantes guardados');
+};
+
+window.uploadBurbujaImg=async()=>{
+  const file=document.getElementById('dia-burbuja-file').files[0];
+  if(!file) return;
+  const status=document.getElementById('dia-burbuja-status');
+  status.textContent='Optimizando imagen...';
+  try{
+    const compressed=await compressImage(file, 600, 0.85);
+    const storageRef=ref(storage,'diamantes/burbuja.webp');
+    const task=uploadBytesResumable(storageRef,compressed);
+    task.on('state_changed',
+      snap=>{const pct=Math.round((snap.bytesTransferred/snap.totalBytes)*100);status.textContent='Subiendo... '+pct+'%';},
+      err=>{status.textContent='Error al subir';},
+      async()=>{
+        const url=await getDownloadURL(task.snapshot.ref);
+        _burbujaImg=url;
+        document.getElementById('dia-burbuja-img').src=url;
+        document.getElementById('dia-burbuja-preview').style.display='block';
+        document.getElementById('dia-burbuja-activa').checked=true;
+        await setDoc(doc(db,'config','diamantes'),{burbuja:{imagen:url,activa:true,modo:document.getElementById('dia-burbuja-modo').value}},{merge:true});
+        status.textContent='✅ Imagen subida (recuerda Guardar para el resto)';
+        setTimeout(()=>status.textContent='',4000);
+      }
+    );
+  }catch(e){status.textContent='Error: '+e.message;}
+};
+
+function renderDiamantesPedidos(){
+  const el=document.getElementById('dia-pedidos-list');
+  if(!el) return;
+  const peds=ordersData.filter(o=>o.esDiamantes===true).sort((a,b)=>(b.fecha?.toMillis?.()||0)-(a.fecha?.toMillis?.()||0));
+  if(!peds.length){el.innerHTML='<div style="font-size:.78rem;color:var(--muted);padding:8px;text-align:center;">Sin recargas en los últimos 7 días</div>';return;}
+  const estColor={nuevo:'#3b82f6',preparando:'#f59e0b',listo:'#22c55e',entregado:'#22c55e',cancelado:'#ef4444',devuelto:'#f97316'};
+  el.innerHTML=peds.map(o=>{
+    const d=o.diamantes||{};
+    const hora=o.fecha?.toDate?o.fecha.toDate().toLocaleString('es-MX',{timeZone:'America/Mexico_City',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+    const ec=estColor[o.estado]||'var(--muted)';
+    const g=(Number(d.venta)||0)-(Number(d.compra)||0)+(Number(d.comision)||0);
+    const tel=esc(d.telefono||o.cliente?.telefono||'');
+    const wa=tel.replace(/\D/g,'');
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-family:'DM Mono',monospace;font-size:.82rem;color:var(--dorado);font-weight:700;">#${esc(o.id.slice(-4).toUpperCase())}</span>
+        <span style="font-size:.7rem;color:#fff;background:${ec};padding:2px 8px;border-radius:99px;text-transform:capitalize;">${esc(o.estado||'')}</span>
+      </div>
+      <div style="font-size:.85rem;color:var(--crema);font-weight:700;margin-bottom:4px;">💎 ${esc(String(d.dia||''))} Diamantes ${d.bonus?'<span style="font-size:.72rem;color:var(--muted);font-weight:400;">('+esc(d.bonus)+')</span>':''}</div>
+      <div style="font-size:.76rem;color:var(--muted);line-height:1.7;">
+        🎮 ID: <b style="color:var(--crema);">${esc(String(d.jugadorId||''))}</b><br>
+        📧 ${esc(d.correo||'')}<br>
+        🕐 ${esc(hora)}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;">
+        <span style="font-size:.8rem;color:var(--crema);">Venta <b style="color:var(--dorado);">$${(Number(d.venta)||0).toLocaleString('es-MX')}</b> · Gana <b style="color:var(--verde);">$${g.toLocaleString('es-MX')}</b></span>
+        ${wa?`<a href="https://wa.me/52${wa}" target="_blank" style="font-size:.74rem;padding:5px 10px;border-radius:8px;background:rgba(37,211,102,.1);color:#25d366;border:1px solid rgba(37,211,102,.3);text-decoration:none;white-space:nowrap;">💬 ${esc(tel)}</a>`:''}
+      </div>
+      ${diaEstadoBotones(o)}
+    </div>`;
+  }).join('');
+}
+
+function diaEstadoBotones(o){
+  const est=o.estado||'nuevo';
+  if(est==='cancelado'||est==='devuelto') return '';
+  const btn=(label,nuevo,bg,col,bc)=>`<button onclick="cambiarEstadoDiamante('${o.id}','${nuevo}')" style="flex:1;font-size:.74rem;font-weight:700;padding:8px;border-radius:8px;border:1px solid ${bc};background:${bg};color:${col};cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;">${label}</button>`;
+  let botones=[];
+  if(est==='nuevo') botones.push(btn('👨‍🍳 Preparando','preparando','rgba(245,158,11,.12)','#f59e0b','rgba(245,158,11,.3)'));
+  if(est==='nuevo'||est==='preparando') botones.push(btn('✅ Listo','listo','rgba(34,197,94,.12)','#22c55e','rgba(34,197,94,.3)'));
+  if(est==='listo'||est==='preparando') botones.push(btn('💰 Entregado','entregado','rgba(34,197,94,.18)','#22c55e','rgba(34,197,94,.4)'));
+  let cancel=`<button onclick="cambiarEstadoDiamante('${o.id}','cancelado')" style="font-size:.74rem;font-weight:700;padding:8px 12px;border-radius:8px;border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:#ef4444;cursor:pointer;font-family:'Inter',sans-serif;">✕</button>`;
+  return `<div style="display:flex;gap:6px;margin-top:8px;">${botones.join('')}${cancel}</div>`;
+}
+
+window.cambiarEstadoDiamante=async(id,nuevo)=>{
+  const txt={preparando:'Preparando',listo:'Listo',entregado:'Entregado (pagado)',cancelado:'Cancelado'}[nuevo]||nuevo;
+  if(!confirm(`¿Marcar esta recarga como ${txt}?`)) return;
+  try{
+    const upd={estado:nuevo};
+    if(nuevo==='entregado') upd.pagoVerificado=true;
+    await updateDoc(doc(db,'ordenes',id),upd);
+    showToast(`💎 Recarga marcada como ${txt}`);
+  }catch(e){showToast('Error: '+e.message,true);}
 };
 
 // Menu en vivo y otras configs del menú

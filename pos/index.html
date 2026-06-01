@@ -448,7 +448,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--cream);mi
 }
 </style>
 <script>
-(function(){var v='20260417b',k='lp-pos-v';if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(sw){sw.unregister();});setTimeout(function(){location.reload();},300);}).catch(function(){location.reload();});else location.reload();}})();
+(function(){var v='20260529a',k='lp-pos-v';if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(sw){sw.unregister();});setTimeout(function(){location.reload();},300);}).catch(function(){location.reload();});else location.reload();}})();
 </script>
 </head>
 <body>
@@ -548,6 +548,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--cream);mi
       <div style="display:flex;gap:6px;margin-bottom:10px;">
         <button id="hist-tab-pos" onclick="setHistTab('pos')" style="flex:1;padding:8px;border-radius:10px;border:none;background:var(--gold);color:#1a0a00;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;">🏪 POS</button>
         <button id="hist-tab-online" onclick="setHistTab('online')" style="flex:1;padding:8px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;">🌐 Online</button>
+        <button id="hist-tab-diamantes" onclick="setHistTab('diamantes')" title="Recargas Free Fire" style="flex:0 0 48px;padding:8px;border-radius:10px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;">💎</button>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <button onclick="histPrev()" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;">←</button>
@@ -1429,6 +1430,10 @@ window.setHistTab=(tab)=>{
   document.getElementById('hist-tab-online').style.background=tab==='online'?'var(--gold)':'transparent';
   document.getElementById('hist-tab-online').style.color=tab==='online'?'#1a0a00':'var(--muted)';
   document.getElementById('hist-tab-online').style.border=tab==='online'?'none':'1.5px solid var(--border)';
+  const dt=document.getElementById('hist-tab-diamantes');
+  dt.style.background=tab==='diamantes'?'#00f5ff':'transparent';
+  dt.style.color=tab==='diamantes'?'#04040f':'var(--muted)';
+  dt.style.border=tab==='diamantes'?'none':'1.5px solid var(--border)';
   loadHistorial();
 };
 
@@ -1495,12 +1500,14 @@ window.loadHistorial=async()=>{
     try{snap=await getDocsFromServer(q2);}
     catch(e){snap=await getDocs(q2);}
     const orders=snap.docs.map(d=>({id:d.id,...d.data()})).filter(o=>{
+      if(histTab==='diamantes') return o.esDiamantes===true;
+      if(o.esDiamantes===true) return false;
       if(histTab==='pos'&&o.origen!=='pos') return false;
       if(histTab==='online'&&o.origen==='pos') return false;
       if(histTab==='online'&&!o.origen&&!o.cliente) return false;
       return true;
     }).sort((a,b)=>(b.fecha?.toMillis?.()||0)-(a.fecha?.toMillis?.()||0));
-    if(!orders.length){list.innerHTML=`<div style="text-align:center;padding:40px;color:var(--muted);font-size:.9rem;">Sin ventas ${histTab==='pos'?'POS':'online'} en esta fecha</div>`;return;}
+    if(!orders.length){list.innerHTML=`<div style="text-align:center;padding:40px;color:var(--muted);font-size:.9rem;">Sin ${histTab==='diamantes'?'recargas':'ventas '+(histTab==='pos'?'POS':'online')} en esta fecha</div>`;return;}
     
     // Summary
     const activas=orders.filter(o=>o.estado!=='devuelto'&&o.estado!=='cancelado'&&!o.cuentaAbierta);

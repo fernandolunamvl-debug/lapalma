@@ -325,7 +325,7 @@ body.view-only .cat-bar{top:calc(105px + env(safe-area-inset-top));}
 .ver-banner-btn{background:var(--dorado);color:#1a0a00;border:none;border-radius:50px;padding:10px 22px;font-family:'Inter',sans-serif;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap;}
 </style>
 <script>
-(function(){var v='20260416w',k='lp-client-v';if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(sw){sw.unregister();});setTimeout(function(){location.reload();},300);}).catch(function(){location.reload();});else location.reload();}})();
+(function(){var v='20260530a',k='lp-client-v';if(localStorage.getItem(k)!==v){localStorage.setItem(k,v);if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(sw){sw.unregister();});setTimeout(function(){location.reload();},300);}).catch(function(){location.reload();});else location.reload();}})();
 </script>
 </head>
 <body>
@@ -908,6 +908,51 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const ol=document.g
       if(typeof actualizarTotalUI==='function') actualizarTotalUI();
     }
   });
+  // Burbuja de diamantes
+  onSnapshot(doc(db,'config','diamantes'),snap=>{
+    const bub=document.getElementById('dia-bubble');
+    if(!bub) return;
+    const b=(snap.exists()&&snap.data().burbuja)||{};
+    if(b.activa!==true){ bub.style.display='none'; return; }
+    if(b.imagen) document.getElementById('dia-bubble-img').src=b.imagen;
+    bub.style.display='flex';
+    const modo=b.modo||'fija';
+    const closeBtn=document.getElementById('dia-bubble-close');
+    closeBtn.style.display=(modo==='cerrable')?'flex':'none';
+    bub.classList.toggle('anim', modo!=='movible');
+    setupBubbleDrag(modo==='movible');
+  });
+  // Cerrar burbuja
+  (function(){
+    const closeBtn=document.getElementById('dia-bubble-close');
+    if(closeBtn) closeBtn.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      document.getElementById('dia-bubble').style.display='none';
+    });
+  })();
+  // Arrastrar burbuja con el dedo
+  let _bubbleDragInit=false;
+  function setupBubbleDrag(enable){
+    const bub=document.getElementById('dia-bubble');
+    if(!bub||_bubbleDragInit||!enable) return;
+    _bubbleDragInit=true;
+    let dragging=false,moved=false,sx=0,sy=0,ox=0,oy=0;
+    const start=(x,y)=>{dragging=true;moved=false;const r=bub.getBoundingClientRect();ox=r.left;oy=r.top;sx=x;sy=y;};
+    const move=(x,y)=>{
+      if(!dragging) return;
+      const dx=x-sx,dy=y-sy;
+      if(Math.abs(dx)>4||Math.abs(dy)>4){moved=true;bub.classList.add('moved');bub.classList.remove('anim');}
+      const w=bub.offsetWidth,h=bub.offsetHeight;
+      let nx=Math.max(8,Math.min(window.innerWidth-w-8,ox+dx));
+      let ny=Math.max(8,Math.min(window.innerHeight-h-8,oy+dy));
+      bub.style.left=nx+'px';bub.style.top=ny+'px';bub.style.bottom='auto';bub.style.right='auto';
+    };
+    const end=()=>{dragging=false;};
+    bub.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY);},{passive:true});
+    bub.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY);if(moved)e.preventDefault();},{passive:false});
+    bub.addEventListener('touchend',end);
+    bub.addEventListener('click',e=>{if(moved){e.preventDefault();}});
+  }
   // Tiempo
   if(tiempoSnap.exists()) cfgTiempo=tiempoSnap.data().minutos||15;
   // Pagos
@@ -1515,6 +1560,7 @@ function updateCartCount(){
   const fb=document.getElementById('float-cart');
   if(qty>0){
     fb.classList.add('show');
+    document.body.classList.add('cart-visible');
     document.getElementById('float-cart-txt').innerHTML='<i class="ic-cart"></i> Ver el pedido ('+qty+')';
     document.getElementById('float-cart-total').textContent='$'+totalPrice;
     // Bounce animation
@@ -1524,6 +1570,7 @@ function updateCartCount(){
     setTimeout(()=>fb.classList.remove('bounce'),600);
   } else {
     fb.classList.remove('show');
+    document.body.classList.remove('cart-visible');
   }
   // Save cart to localStorage
   if(qty>0){
@@ -2460,5 +2507,21 @@ if('serviceWorker' in navigator){
   }
 })();
 </script>
+<a id="dia-bubble" href="/diamantes/" aria-label="Compra diamantes Free Fire"
+   style="display:none;position:fixed;left:16px;bottom:16px;z-index:85;align-items:center;gap:10px;
+          background:linear-gradient(135deg,#0a0f2e,#1a1040);border:1.5px solid rgba(0,245,255,.5);
+          border-radius:999px;padding:7px 16px 7px 7px;text-decoration:none;
+          box-shadow:0 4px 20px rgba(0,245,255,.35);
+          -webkit-tap-highlight-color:transparent;touch-action:none;">
+  <img id="dia-bubble-img" src="/diamantes/promo-diamantes.png" alt="" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid rgba(0,245,255,.4);pointer-events:none;">
+  <span style="font-family:'Inter',sans-serif;font-weight:800;font-size:.82rem;color:#e0f7ff;line-height:1.1;white-space:nowrap;pointer-events:none;">Compra<br><span style="color:#00f5ff;">diamantes aquí</span></span>
+  <button id="dia-bubble-close" aria-label="Cerrar" style="display:none;position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(0,245,255,.5);background:#0a0f2e;color:#e0f7ff;font-size:.8rem;line-height:1;cursor:pointer;padding:0;align-items:center;justify-content:center;">✕</button>
+</a>
+<style>
+@keyframes diaBubble{0%,100%{transform:translateY(0);box-shadow:0 4px 20px rgba(0,245,255,.35);}50%{transform:translateY(-5px);box-shadow:0 8px 28px rgba(0,245,255,.6);}}
+#dia-bubble.anim{animation:diaBubble 2.6s ease-in-out infinite;}
+#dia-bubble{transition:bottom .3s ease;}
+body.cart-visible #dia-bubble:not(.moved){bottom:84px;}
+</style>
 </body>
 </html>
